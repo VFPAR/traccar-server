@@ -129,6 +129,7 @@ public class Device extends GroupedModel implements Disableable, Schedulable, Te
         return carBatteryVoltage;
     }
 
+    @QueryIgnore
     public void setCarBatteryVoltage(Double carBatteryVoltage) {
         this.carBatteryVoltage = carBatteryVoltage;
     }
@@ -140,6 +141,7 @@ public class Device extends GroupedModel implements Disableable, Schedulable, Te
         return carBatteryPercent;
     }
 
+    @QueryIgnore
     public void setCarBatteryPercent(Integer carBatteryPercent) {
         this.carBatteryPercent = carBatteryPercent;
     }

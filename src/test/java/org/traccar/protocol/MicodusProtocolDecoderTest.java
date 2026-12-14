@@ -2,6 +2,10 @@ package org.traccar.protocol;
 
 import org.junit.jupiter.api.Test;
 import org.traccar.ProtocolTest;
+import org.traccar.model.Position;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 public class MicodusProtocolDecoderTest extends ProtocolTest {
 
@@ -27,6 +31,13 @@ public class MicodusProtocolDecoderTest extends ProtocolTest {
         // captured from a real MV730G unit (Vivo M2M SIM, no GPS fix yet)
         verifyPosition(decoder, binary(
                 "24734001983020381625092600000000000000000000000000f7e7fbffff04140b0000000001cc02ff00000000000000000000"));
+
+        // altitude (0x2A-0x2B = 294 m) and power (0x2C-0x2D = 13.8 V); odometer is always 0 on MV730G and must not be set
+        Position position = (Position) decoder.decode(null, null, binary(
+                "24734001983020381625092600000000000000000000000000f7e7fbffff04140b0000000001cc02ff000126008a0000000000"));
+        assertEquals(294.0, position.getAltitude(), 0.001);
+        assertEquals(13.8, position.getDouble(Position.KEY_POWER), 0.001);
+        assertFalse(position.hasAttribute(Position.KEY_ODOMETER));
 
         // identification packets sent on connect (captured from MV730G)
         verifyAttribute(decoder, buffer(

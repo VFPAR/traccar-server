@@ -269,13 +269,18 @@ public class MicodusProtocolDecoder extends BaseProtocolDecoder {
         position.set(Position.KEY_SATELLITES, satellites & 0x0f);
         position.set("satellitesBeidou", satellites >> 4);
 
-        position.set(Position.KEY_ODOMETER, buf.readUnsignedInt());
+        // O MV730G não calcula quilometragem (fabricante confirmou): vem sempre 0, a plataforma deriva dos pontos GPS.
+        long odometer = buf.readUnsignedInt();
+        if (odometer > 0) {
+            position.set(Position.KEY_ODOMETER, odometer);
+        }
 
         position.set("country", buf.readUnsignedShort());
 
         position.set("satellitesGlonass", buf.readUnsignedByte());
 
-        buf.skipBytes(4); // reserved
+        buf.skipBytes(2); // 0x28-0x29: bateria interna (%), reservado, o fabricante não manda a plataforma interpretar
+        position.setAltitude(buf.readUnsignedShort()); // 0x2A-0x2B: altitude em metros
 
         position.set(Position.KEY_POWER, buf.readUnsignedShort() * 0.1);
 
